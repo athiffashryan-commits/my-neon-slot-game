@@ -1,0 +1,53 @@
+/* Custom CSS for Neon Slot Game */
+:root {
+    --neon-blue: #00ffff;
+    --neon-purple: #9900ff;
+    --dark-bg: #1a1a2e;
+    --text-color: #f0f0f0;
+}
+
+body {
+    background-color: var(--dark-bg);
+    color: var(--text-color);
+    font-family: 'Arial', sans-serif;
+    text-align: center;
+    padding-top: 50px;
+}
+
+h1 {
+    /* Main Neon Glow Effect */
+    color: var(--neon-blue);
+    text-shadow: 
+        0 0 5px var(--neon-blue),
+        0 0 15px var(--neon-blue),
+        0 0 30px var(--neon-blue);
+    letter-spacing: 5px;
+}
+
+p {
+    color: var(--neon-purple);
+    text-shadow: 0 0 2px var(--neon-purple);
+    font-size: 1.2em;
+}
+
+/* Style the Lever Button */
+#spin-lever {
+    background: var(--dark-bg);
+    border: 3px solid var(--neon-purple);
+    color: var(--neon-blue);
+    font-size: 1.5em;
+    padding: 15px 30px;
+    margin-top: 20px;
+    cursor: pointer;
+    box-shadow: 
+        0 0 10px var(--neon-blue), 
+        0 0 20px var(--neon-purple) inset;
+    transition: all 0.3s ease;
+}
+
+#spin-lever:hover {
+    background-color: var(--neon-purple);
+    color: var(--dark-bg);
+    text-shadow: none;
+    box-shadow: 0 0 15px var(--neon-blue);
+}

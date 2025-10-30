@@ -1,0 +1,84 @@
+import { supabase } from './db.js';
+
+// --- INITIAL DATA SETUP (Run once after sign-up) ---
+
+async function createInitialProfileAndStats(userId, username) {
+  // 1. Insert into 'profiles' (RLS Policy: auth.uid() = id)
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .insert({
+      username: username 
+    });
+
+  if (profileError) {
+    console.error('❌ Profile creation failed:', profileError.message);
+    return;
+  }
+
+  // 2. Insert into 'player_stats' (RLS Policy: auth.uid() = user_id)
+  // CRUCIAL: Must explicitly pass the userId here since 'user_id' default is NULL.
+  const { error: statsError } = await supabase
+    .from('player_stats')
+    .insert({
+      user_id: userId, 
+      // Other fields use defaults: diamonds: 0, free_spins: 3, luck_boost_level: 1
+    });
+
+  if (statsError) {
+    console.error('❌ Player stats creation failed:', statsError.message);
+  } else {
+    console.log(`✅ User ${username} data initialized!`);
+  }
+}
+
+// --- GAME FUNCTIONS ---
+
+/**
+ * Fetches the currently logged-in player's stats (diamonds, spins).
+ */
+export async function fetchCurrentStats() {
+  // RLS policy handles the WHERE clause: only the current user's row is returned.
+  const { data: stats, error } = await supabase
+    .from('player_stats')
+    .select('diamonds, free_spins, luck_boost_level, profiles(username)') // Join to get username
+    .single() 
+
+  if (error) {
+    console.error('❌ Error fetching player stats:', error.message);
+    return null;
+  }
+  
+  return stats; 
+}
+
+/**
+ * Handles spending a resource (e.g., buying a Luck Boost for 50 diamonds).
+ */
+export async function buyLuckBoost(cost = 50) {
+  const currentStats = await fetchCurrentStats();
+  if (!currentStats) return;
+
+  if (currentStats.diamonds < cost) {
+    console.warn("⚠️ Insufficient diamonds to purchase Luck Boost.");
+    return;
+  }
+  
+  const newDiamondCount = currentStats.diamonds - cost;
+  const newLuckLevel = currentStats.luck_boost_level + 1;
+
+  // Secure update transaction. RLS prevents updating others.
+  const { error } = await supabase
+    .from('player_stats')
+    .update({ 
+      diamonds: newDiamondCount,
+      luck_boost_level: newLuckLevel 
+    })
+    // Filter by user_id for efficiency.
+    .eq('user_id', supabase.auth.user().id); 
+
+  if (error) {
+    console.error('❌ Error buying Luck Boost:', error.message);
+  } else {
+    console.log(`🎉 Luck Boost Level ${newLuckLevel} purchased for ${cost} diamonds!`);
+  }
+}
