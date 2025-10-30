@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>5-Reel Neon Slot Machine</title>
+    <link rel="stylesheet" href="src/css/styles.css"> 
+</head>
+<body>
+    <h1>Neon Slot Machine</h1>
+    <p>Logged in as: <span id="username-display">Guest</span></p>
+    <p>💎 Diamonds: <span id="diamond-count">0</span></p>
+    <p>⚙️ Free Spins: <span id="spin-count">0</span></p>
+    
+    <button id="spin-lever">PULL LEVER TO SPIN</button>
+    <div id="reel-display"></div>
+    
+    <script src="src/js/db.js"></script>
+    <script src="src/js/gameLogic.js"></script>
+    
+    <script>
+        // This script connects the HTML button to the JavaScript function
+        document.addEventListener('DOMContentLoaded', async () => {
+            
+            // Initial fetch to display data on load
+            const stats = await fetchCurrentStats();
+            if (stats) {
+                document.getElementById('username-display').textContent = stats.profiles.username;
+                document.getElementById('diamond-count').textContent = stats.diamonds;
+                document.getElementById('spin-count').textContent = stats.free_spins;
+            }
+
+            // Connect the button to your spin function
+            document.getElementById('spin-lever').addEventListener('click', async () => {
+                const result = await spinReels();
+                
+                if (result && !result.error) {
+                    // Update the UI with the new diamond count
+                    document.getElementById('diamond-count').textContent = result.newDiamondCount;
+                    console.log("Spin Complete! Winnings:", result.winAmount);
+                } else {
+                    alert(result.error || "Spin failed.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

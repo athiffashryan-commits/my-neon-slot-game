@@ -1,0 +1,5 @@
+# Hides your local dependencies
+/node_modules
+
+# Hides your secret key file from GitHub (CRITICAL SECURITY STEP)
+.env.local
